@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Animated Password Generator</title>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #a5b4fc, #93c5fd, #c4b5fd);
+        background-size: 300% 300%;
+        animation: bgMove 10s infinite alternate;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+    }
+
+    @keyframes bgMove {
+        0% {background-position: 0% 50%;}
+        100% {background-position: 100% 50%;}
+    }
+
+    .container {
+        background: white;
+        padding: 25px;
+        border-radius: 16px;
+        width: 360px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        text-align: center;
+        animation: popIn 0.5s ease-out;
+    }
+
+    @keyframes popIn {
+        0% {transform: scale(0.7); opacity: 0;}
+        100% {transform: scale(1); opacity: 1;}
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+        animation: fadeIn 1s;
+    }
+
+    @keyframes fadeIn {
+        from {opacity: 0;}
+        to {opacity: 1;}
+    }
+
+    .input-wrapper {
+        position: relative;
+        width: 80%;
+        margin: 0 auto 15px;
+    }
+
+    input {
+        width: 100%;
+        padding: 10px 40px 10px 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 16px;
+    }
+
+    .eye {
+        position: absolute;
+        right: 10px;
+        top: 8px;
+        cursor: pointer;
+        font-size: 20px;
+        color: #333;
+    }
+
+    button {
+        width: 90%;
+        padding: 12px;
+        margin-top: 10px;
+        background: #4f46e5;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    button:hover {
+        transform: scale(1.05);
+        background: #4338ca;
+    }
+
+    button:active {
+        transform: scale(0.97);
+    }
+
+    #length {
+        width: 70px;
+        text-align: center;
+        padding: 6px;
+        border-radius: 6px;
+        border: 1px solid #aaa;
+        margin-bottom: 10px;
+    }
+</style>
+</head>
+
+<body>
+<div class="container">
+    <h2>Strong Password Generator</h2>
+
+    <div class="input-wrapper">
+        <input type="password" id="password" placeholder="Generated password" readonly>
+        <span class="eye" onclick="toggleVisibility()">👁️</span>
+    </div>
+
+    <label>Password Length:</label>
+    <br>
+    <input type="number" id="length" min="7" value="12">
+
+    <button onclick="generatePassword()">Generate Password</button>
+    <button onclick="copyPassword()">Copy to Clipboard</button>
+
+</div>
+
+<script>
+    const generatedSet = new Set();
+    let isVisible = false;
+
+    function generatePassword() {
+        let length = document.getElementById("length").value;
+        if (length < 7) {
+            alert("Password must be at least 7 characters!");
+            return;
+        }
+
+        const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const lower = "abcdefghijklmnopqrstuvwxyz";
+        const numbers = "0123456789";
+        const symbols = "!@#$%^&*()_+{}[]<>?/|";
+
+        let allChars = upper + lower + numbers + symbols;
+        let password = "";
+
+        password += upper[Math.floor(Math.random() * upper.length)];
+        password += numbers[Math.floor(Math.random() * numbers.length)];
+        password += symbols[Math.floor(Math.random() * symbols.length)];
+
+        while (password.length < length) {
+            password += allChars[Math.floor(Math.random() * allChars.length)];
+        }
+
+        password = password.split('').sort(() => Math.random() - 0.5).join('');
+
+        if (generatedSet.has(password)) {
+            return generatePassword();
+        } else {
+            generatedSet.add(password);
+        }
+
+        document.getElementById("password").value = password;
+    }
+
+    function copyPassword() {
+        let copyText = document.getElementById("password");
+        if (!copyText.value) {
+            alert("Generate a password first!");
+            return;
+        }
+        copyText.select();
+        document.execCommand("copy");
+        alert("Password copied!");
+    }
+
+    function toggleVisibility() {
+        let field = document.getElementById("password");
+        let eye = document.querySelector(".eye");
+
+        if (isVisible) {
+            field.type = "password";
+            eye.textContent = "👁️";
+        } else {
+            field.type = "text";
+            eye.textContent = "🙈";
+        }
+
+        isVisible = !isVisible;
+    }
+</script>
+
+</body>
+</html>
